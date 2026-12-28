@@ -1,0 +1,226 @@
+@import "tailwindcss";
+
+/* Phones with little height, such as a small iPhone with the browser bars showing. */
+@custom-variant short-phone (@media (max-width: 39.99rem) and (max-height: 47rem));
+
+/* ------------------------------------------------------------------ */
+/* Brand tokens, taken from logo.jpeg                                   */
+/* ------------------------------------------------------------------ */
+@theme {
+  --color-ink: #030b2e; /* page background, text on orange */
+  --color-deep: #051554; /* alternate sections */
+  --color-brand: #071f7f; /* cards, panels, glows */
+  --color-flame: #ff741f; /* buttons, links, active states */
+  --color-mist: #b8c2e6; /* secondary text */
+
+  --font-display: var(--font-league-spartan), system-ui, sans-serif;
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+
+  --ease-glide: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-ink);
+    scroll-padding-top: 4.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* Page behind the mobile menu should not scroll. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  body {
+    background: var(--color-ink);
+    color: #fff;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 0.98;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-flame);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+
+  ::selection {
+    background: var(--color-flame);
+    color: var(--color-ink);
+  }
+}
+
+@utility shell {
+  width: 100%;
+  max-width: 84rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+}
+
+@utility title-xl {
+  font-size: clamp(2.5rem, 6vw, 5rem);
+}
+
+@utility title-lg {
+  font-size: clamp(2.125rem, 4.4vw, 3.75rem);
+}
+
+/* ------------------------------------------------------------------ */
+/* Hero entrance: plays once, ends inside 2 seconds. CSS only, so it   */
+/* starts with the first paint instead of waiting for JavaScript.      */
+/* ------------------------------------------------------------------ */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+@keyframes hero-letters {
+  from {
+    opacity: 0;
+    transform: translateY(34px);
+  }
+}
+
+/* Offsets follow the centre line of the logo's own trail. */
+@keyframes hero-plane {
+  0% {
+    opacity: 0;
+    transform: translate(-292px, 16px) rotate(29deg) scale(0.34);
+  }
+  14% {
+    opacity: 1;
+  }
+  36% {
+    transform: translate(-190px, 37px) rotate(17deg) scale(0.58);
+  }
+  70% {
+    transform: translate(-84px, 21px) rotate(5deg) scale(0.86);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hero-trail {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.hero-letters {
+  animation: hero-letters 0.7s var(--ease-glide) both;
+}
+
+.hero-plane {
+  animation: hero-plane 1s 0.35s cubic-bezier(0.35, 0.2, 0.25, 1) both;
+}
+
+.hero-trail {
+  stroke-dasharray: 1;
+  animation: hero-trail 1s 0.35s cubic-bezier(0.35, 0.2, 0.25, 1) both;
+}
+
+.hero-copy {
+  animation: hero-rise 0.55s 1.15s var(--ease-glide) both;
+}
+
+.hero-actions {
+  animation: hero-rise 0.55s 1.35s var(--ease-glide) both;
+}
+
+/* ------------------------------------------------------------------ */
+/* Full-screen mobile menu (native <dialog>)                           */
+/* ------------------------------------------------------------------ */
+.menu-dialog {
+  opacity: 0;
+  transform: translateY(-1.5rem);
+  transition:
+    opacity 0.35s var(--ease-glide),
+    transform 0.35s var(--ease-glide),
+    display 0.35s allow-discrete,
+    overlay 0.35s allow-discrete;
+}
+
+.menu-dialog[open] {
+  opacity: 1;
+  transform: none;
+}
+
+@starting-style {
+  .menu-dialog[open] {
+    opacity: 0;
+    transform: translateY(-1.5rem);
+  }
+}
+
+.menu-dialog::backdrop {
+  background: transparent;
+}
+
+/* Ticket stub: punched notches where the stub tears off. */
+.ticket {
+  --notch: 0.8rem;
+  --stub: 32%;
+  mask:
+    radial-gradient(
+        circle var(--notch) at calc(100% - var(--stub)) 0,
+        #0000 98%,
+        #000
+      )
+      top / 100% 51% no-repeat,
+    radial-gradient(
+        circle var(--notch) at calc(100% - var(--stub)) 100%,
+        #0000 98%,
+        #000
+      )
+      bottom / 100% 51% no-repeat;
+}
+
+@media (max-width: 47.99rem) {
+  .ticket {
+    mask: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-letters,
+  .hero-plane,
+  .hero-trail,
+  .hero-copy,
+  .hero-actions {
+    animation: none;
+  }
+
+  .menu-dialog,
+  .menu-dialog[open] {
+    transform: none;
+    transition-duration: 0.01ms;
+  }
+}
