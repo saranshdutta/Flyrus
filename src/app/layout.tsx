@@ -47,13 +47,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <noscript>
-          <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
+          <style>{`[data-reveal]{opacity:1!important;transform:none!important}[data-shade]{transform:translateY(-90%)!important}`}</style>
         </noscript>
       </head>
       <body>
         <a
           href="#main"
-          className="fixed top-3 left-3 z-[60] -translate-y-24 rounded-sm bg-flame px-4 py-3 font-semibold text-ink focus:translate-y-0"
+          className="fixed top-3 left-3 z-[60] -translate-y-24 rounded-sm bg-flame px-4 py-3 font-semibold text-ink opacity-0 focus:translate-y-0 focus:opacity-100"
         >
           {site.labels.skipToContent}
         </a>

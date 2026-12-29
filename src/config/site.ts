@@ -51,6 +51,17 @@ export interface Offer {
   text: string;
 }
 
+interface AirportStop {
+  /** Large letters on the boarding pass, such as an airport code */
+  code: string;
+  place: string;
+}
+
+export interface FlightRoute extends Offer {
+  from: AirportStop;
+  to: AirportStop;
+}
+
 export const site = {
   name: "FlyRus",
   /** PLACEHOLDER: set NEXT_PUBLIC_SITE_URL in the hosting settings to the real domain. */
@@ -109,6 +120,9 @@ export const site = {
     closeMenu: "Close menu",
     pauseVideo: "Pause background video",
     playVideo: "Play background video",
+    playVideoShort: "Play video",
+    previousCard: "Previous card",
+    nextCard: "Next card",
     footerNav: "Footer",
     socialPending: "link coming soon",
   },
@@ -148,13 +162,10 @@ export const site = {
   },
 
   services: {
-    title: "One team for the whole journey",
-    text: "Book a tour, a flight or a currency exchange on its own, or let us handle them together.",
-
     tours: {
       title: "Tours & Packages",
       text: "Every package is planned around your dates, your group and the cities you want to see.",
-      action: { label: "Plan a package", href: "#contact" },
+      action: { label: "Plan this package", href: "#contact" },
       packages: {
         russia: {
           title: "Russia Tours",
@@ -174,16 +185,25 @@ export const site = {
     flights: {
       title: "Flight Booking",
       text: "Tell us where you are starting from and when you want to travel. We will come back with flight options.",
+      passTitle: "Boarding pass",
+      details: [
+        { label: "Passenger", value: "You" },
+        { label: "Date", value: "You choose" },
+      ],
       routes: [
         {
           title: "International",
           text: "Flights to Russia and home again, including connections.",
+          from: { code: "HOME", place: "Your city" },
+          to: { code: "MOW", place: "Moscow" },
         },
         {
           title: "Domestic",
           text: "Flights between Russian cities, such as Moscow to Murmansk.",
+          from: { code: "MOW", place: "Moscow" },
+          to: { code: "MMK", place: "Murmansk" },
         },
-      ] satisfies Offer[] as Offer[],
+      ] satisfies FlightRoute[] as FlightRoute[],
       stubLabel: "Fare",
       action: { label: "Request a fare", href: "#contact" },
     },
@@ -254,6 +274,10 @@ export const site = {
   contactSection: {
     title: "Plan your trip with us",
     text: "Tell us where you want to go and when. We will reply with options and a price.",
+    team: {
+      title: "One team for the whole journey",
+      text: "Book a tour, a flight or a currency exchange on its own, or let us handle them together.",
+    },
   },
 
   footer: {

@@ -2,88 +2,105 @@ import Image from "next/image";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Credit } from "@/components/ui/credit";
 import { Reveal } from "@/components/ui/reveal";
+import { Slider } from "@/components/ui/slider";
 import { photos, type Photo } from "@/config/media";
 import { site, type Offer } from "@/config/site";
 
-/** Tours: a sticky introduction beside three pictures of different shapes. */
+/** Tours: large sliding cards, one per package. */
 export function Tours() {
-  const { title, text, action, packages } = site.services.tours;
+  const { title, text, packages } = site.services.tours;
   return (
-    <section id="tours" className="bg-deep pb-20 md:pb-28">
-      <div className="shell grid gap-10 lg:grid-cols-12 lg:gap-12">
-        <Reveal className="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
-          <h3 className="title-lg">{title}</h3>
-          <p className="mt-5 max-w-md text-lg leading-relaxed text-mist">
-            {text}
-          </p>
-          <ButtonLink href={action.href} className="mt-8">
-            {action.label}
-          </ButtonLink>
-        </Reveal>
-
-        <div className="grid gap-x-6 gap-y-10 sm:grid-cols-12 lg:col-span-8">
-          <Package
-            offer={packages.russia}
-            photo={photos.resurrectionGate}
-            shape="aspect-[16/9]"
-            sizes="(min-width: 1024px) 55vw, 100vw"
-            className="sm:col-span-12"
-          />
-          <Package
-            offer={packages.graduation}
-            photo={photos.graduates}
-            shape="aspect-[4/3]"
-            sizes="(min-width: 1024px) 32vw, (min-width: 640px) 58vw, 100vw"
-            className="sm:col-span-7"
-          />
-          <Package
-            offer={packages.northernLights}
-            photo={photos.auroraHouse}
-            shape="aspect-[4/5]"
-            sizes="(min-width: 1024px) 23vw, (min-width: 640px) 42vw, 100vw"
-            className="sm:col-span-5"
-          />
-        </div>
-      </div>
+    <section id="tours" className="overflow-hidden bg-deep pt-12 pb-20 md:pt-20 md:pb-28">
+      <Reveal>
+        <Slider
+          label={title}
+          header={
+            <div>
+              <h2 className="title-lg">{title}</h2>
+              <p className="mt-5 max-w-md text-lg leading-relaxed text-mist">
+                {text}
+              </p>
+            </div>
+          }
+          slides={[
+            {
+              key: "russia",
+              content: (
+                <PackageCard
+                  offer={packages.russia}
+                  photo={photos.resurrectionGate}
+                />
+              ),
+            },
+            {
+              key: "northern-lights",
+              content: (
+                <PackageCard
+                  offer={packages.northernLights}
+                  photo={photos.auroraHouse}
+                  position="object-[50%_24%]"
+                />
+              ),
+            },
+            {
+              key: "graduation",
+              content: (
+                <PackageCard
+                  offer={packages.graduation}
+                  photo={photos.graduates}
+                  position="object-[50%_20%]"
+                />
+              ),
+            },
+          ]}
+        />
+      </Reveal>
     </section>
   );
 }
 
-function Package({
+function PackageCard({
   offer,
   photo,
-  shape,
-  sizes,
-  className,
+  position = "object-center",
 }: {
   offer: Offer;
   photo: Photo;
-  shape: string;
-  sizes: string;
-  className: string;
+  position?: string;
 }) {
+  const { action } = site.services.tours;
   return (
-    <Reveal className={className}>
-      <article className="group">
-        <div className={`relative overflow-hidden rounded-sm ${shape}`}>
-          <Image
-            src={photo.src}
-            alt={photo.alt}
-            fill
-            sizes={sizes}
-            className="object-cover transition-transform duration-1000 ease-glide group-hover:scale-[1.04]"
-          />
-          <Credit
-            credit={photo.credit}
-            className="absolute right-0 bottom-0 bg-ink/75 px-2 py-1"
-          />
-        </div>
-        <h4 className="mt-5 font-display text-2xl font-bold tracking-[-0.02em] md:text-[1.75rem]">
+    <article className="relative isolate flex h-full flex-col justify-end overflow-hidden rounded-xl bg-brand">
+      <Image
+        src={photo.src}
+        alt={photo.alt}
+        fill
+        draggable={false}
+        sizes="(min-width: 1024px) 54rem, 86vw"
+        className={`-z-20 object-cover ${position}`}
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(3_11_46/0)_32%,rgb(3_11_46/0.68)_62%,rgb(3_11_46/0.95)_100%)]"
+      />
+      <Credit
+        credit={photo.credit}
+        className="absolute top-4 right-4 rounded-sm bg-ink/75 px-2 py-1"
+      />
+      <div className="p-6 sm:p-9">
+        <h3 className="font-display text-[clamp(2rem,4vw,3.25rem)] leading-[0.98] font-bold tracking-[-0.03em]">
           {offer.title}
-        </h4>
-        <p className="mt-2 max-w-lg leading-relaxed text-mist">{offer.text}</p>
-        <p className="mt-2 font-medium">{site.priceNote}</p>
-      </article>
-    </Reveal>
+        </h3>
+        <p className="mt-3 max-w-md text-lg leading-relaxed text-white/90">
+          {offer.text}
+        </p>
+        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <ButtonLink href={action.href} draggable={false}>
+            {action.label}
+          </ButtonLink>
+          <span className="font-medium">{site.priceNote}</span>
+        </div>
+      </div>
+    </article>
   );
 }

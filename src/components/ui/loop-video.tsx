@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Clip } from "@/config/media";
-import { MOTION_OK, useMediaQuery } from "@/hooks/use-media-query";
+import { useVideosOn } from "@/hooks/use-videos-on";
 
 interface LoopVideoProps {
   clip: Clip;
@@ -19,8 +19,8 @@ export function LoopVideo({ clip, active = true, className }: LoopVideoProps) {
   const ref = useRef<HTMLVideoElement>(null);
   const [onScreen, setOnScreen] = useState(false);
   const [started, setStarted] = useState(false);
-  const motionOk = useMediaQuery(MOTION_OK);
-  const shouldPlay = motionOk && active && onScreen;
+  const { videosOn } = useVideosOn();
+  const shouldPlay = videosOn && active && onScreen;
 
   useEffect(() => {
     const video = ref.current;
@@ -58,7 +58,7 @@ export function LoopVideo({ clip, active = true, className }: LoopVideoProps) {
       tabIndex={-1}
       onPlaying={() => setStarted(true)}
       className={`absolute inset-0 size-full object-cover transition-opacity duration-700 ${
-        started && active && motionOk ? "opacity-100" : "opacity-0"
+        started && active && videosOn ? "opacity-100" : "opacity-0"
       } ${className ?? ""}`}
     />
   );

@@ -31,7 +31,7 @@ export function Careers() {
       />
       <div className="shell py-24">
         <Reveal className="max-w-xl">
-          <h3 className="title-lg">{title}</h3>
+          <h2 className="title-lg">{title}</h2>
           <p className="mt-5 text-lg leading-relaxed text-white/90">{text}</p>
           <p className="mt-7 flex gap-3.5 rounded-sm border border-white/30 bg-ink/70 p-5 leading-relaxed">
             <Info

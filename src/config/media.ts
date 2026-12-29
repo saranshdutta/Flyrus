@@ -113,10 +113,10 @@ export const photos = {
     },
   },
   airport: {
-    src: "/media/flights-moscow-airport.jpg",
-    width: 1650,
-    height: 2200,
-    alt: "Silhouettes of two travellers watching a parked aircraft at sunrise through a Moscow airport window",
+    src: "/media/flights-moscow-airport-wide.jpg",
+    width: 2560,
+    height: 1433,
+    alt: "A traveller and a child watching a parked aircraft at sunrise through a Moscow airport window",
     credit: {
       author: "Evgeny Shukhman (Евгений Шухман)",
       source: "https://www.pexels.com/photo/mother-and-daughter-watching-planes-at-an-airport-8786851/",
@@ -138,11 +138,37 @@ export const photos = {
       mustCredit: false,
     },
   },
-  medicalStudents: {
-    src: "/media/study-medical-students.jpg",
-    width: 2200,
-    height: 1467,
-    alt: "Three medical students in white coats comparing notes in a bright corridor",
+  studentOne: {
+    src: "/media/study-window-1.jpg",
+    width: 990,
+    height: 1383,
+    alt: "Medical student in a white coat with a backpack, looking down at notes",
+    credit: {
+      author: "Gustavo Fring",
+      source: "https://www.pexels.com/photo/group-of-medical-students-at-the-hallway-3985162/",
+      license: "Pexels licence",
+      licenseUrl: "https://www.pexels.com/license/",
+      mustCredit: false,
+    },
+  },
+  studentTwo: {
+    src: "/media/study-window-2.jpg",
+    width: 870,
+    height: 1218,
+    alt: "Smiling medical student in a white coat holding an open book",
+    credit: {
+      author: "Gustavo Fring",
+      source: "https://www.pexels.com/photo/group-of-medical-students-at-the-hallway-3985162/",
+      license: "Pexels licence",
+      licenseUrl: "https://www.pexels.com/license/",
+      mustCredit: false,
+    },
+  },
+  studentThree: {
+    src: "/media/study-window-3.jpg",
+    width: 990,
+    height: 1383,
+    alt: "Medical student in a white coat smiling while reading",
     credit: {
       author: "Gustavo Fring",
       source: "https://www.pexels.com/photo/group-of-medical-students-at-the-hallway-3985162/",

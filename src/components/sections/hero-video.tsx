@@ -1,19 +1,56 @@
 "use client";
 
 import { Pause, Play } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { heroVideo } from "@/config/media";
 import { site } from "@/config/site";
-import { MOTION_OK, useMediaQuery } from "@/hooks/use-media-query";
+import { useVideosOn } from "@/hooks/use-videos-on";
 
 /**
  * Background video. The poster is already painted underneath, and is the
- * video's first frame, so the hand-over is invisible. With reduced motion the
- * video is never requested.
+ * video's first frame, so the hand-over is invisible. When the device asks for
+ * less motion nothing downloads until the visitor presses play.
  */
 export function HeroVideo() {
-  const motionOk = useMediaQuery(MOTION_OK);
-  return motionOk ? <PlayingVideo /> : null;
+  const { videosOn, turnOn } = useVideosOn();
+  const hydrated = useSyncExternalStore(
+    noSubscription,
+    () => true,
+    () => false,
+  );
+  if (videosOn) return <PlayingVideo />;
+  return hydrated ? (
+    <VideoButton playing={false} showLabel onClick={turnOn} />
+  ) : null;
+}
+
+const noSubscription = () => () => {};
+
+function VideoButton({
+  playing,
+  showLabel = false,
+  onClick,
+}: {
+  playing: boolean;
+  showLabel?: boolean;
+  onClick: () => void;
+}) {
+  const Icon = playing ? Pause : Play;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={playing ? site.labels.pauseVideo : site.labels.playVideo}
+      className="absolute right-3 bottom-3 z-10 flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-sm px-3 text-white/80 transition-colors hover:text-white sm:right-6 sm:bottom-6"
+    >
+      <Icon aria-hidden="true" size={20} />
+      {showLabel && (
+        <span aria-hidden="true" className="text-[0.9375rem] font-medium">
+          {site.labels.playVideoShort}
+        </span>
+      )}
+    </button>
+  );
 }
 
 function PlayingVideo() {
@@ -37,7 +74,10 @@ function PlayingVideo() {
     if (!video) return;
     if (onScreen && !paused) {
       video.muted = true;
-      video.play().catch(() => {});
+      video.play().catch((error: DOMException) => {
+        // Autoplay blocked by the browser: offer the play button instead.
+        if (error.name === "NotAllowedError") setPaused(true);
+      });
     } else {
       video.pause();
     }
@@ -62,18 +102,11 @@ function PlayingVideo() {
         <source src={heroVideo.webm} type="video/webm" />
         <source src={heroVideo.mp4} type="video/mp4" />
       </video>
-      <button
-        type="button"
+      <VideoButton
+        playing={!paused}
+        showLabel={paused && !started}
         onClick={() => setPaused((value) => !value)}
-        aria-label={paused ? site.labels.playVideo : site.labels.pauseVideo}
-        className="absolute right-3 bottom-3 z-10 grid size-11 cursor-pointer place-items-center rounded-sm text-white/75 transition-colors hover:text-white sm:right-6 sm:bottom-6"
-      >
-        {paused ? (
-          <Play aria-hidden="true" size={20} />
-        ) : (
-          <Pause aria-hidden="true" size={20} />
-        )}
-      </button>
+      />
     </>
   );
 }

@@ -28,7 +28,7 @@ export function Forex() {
 
       <div className="shell">
         <Reveal className="lg:max-w-[52%]">
-          <h3 className="title-lg">{title}</h3>
+          <h2 className="title-lg">{title}</h2>
           <p className="mt-5 max-w-lg text-lg leading-relaxed text-mist">
             {text}
           </p>

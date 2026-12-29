@@ -184,29 +184,165 @@
   background: transparent;
 }
 
-/* Ticket stub: punched notches where the stub tears off. */
-.ticket {
-  --notch: 0.8rem;
-  --stub: 32%;
-  mask:
-    radial-gradient(
-        circle var(--notch) at calc(100% - var(--stub)) 0,
-        #0000 98%,
-        #000
-      )
-      top / 100% 51% no-repeat,
-    radial-gradient(
-        circle var(--notch) at calc(100% - var(--stub)) 100%,
-        #0000 98%,
-        #000
-      )
-      bottom / 100% 51% no-repeat;
+/* ------------------------------------------------------------------ */
+/* Sliding cards. The first card lines up with the page margin while    */
+/* the row runs to both screen edges.                                   */
+/* ------------------------------------------------------------------ */
+.slider-track {
+  --edge: max(
+    clamp(1.25rem, 4vw, 3.5rem),
+    calc((100% - 84rem) / 2 + 3.5rem)
+  );
+  position: relative;
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  padding-inline: var(--edge);
+  scroll-padding-inline: var(--edge);
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
 }
 
-@media (max-width: 47.99rem) {
-  .ticket {
-    mask: none;
+.slider-track::-webkit-scrollbar {
+  display: none;
+}
+
+.slider-track:focus-visible {
+  outline-offset: -3px;
+}
+
+.slider-card {
+  flex: none;
+  width: min(86vw, 54rem);
+  height: clamp(28rem, 72svh, 37rem);
+  scroll-snap-align: start;
+  filter: brightness(0.5);
+  transform: scale(0.94);
+  transition:
+    filter 0.5s var(--ease-glide),
+    transform 0.5s var(--ease-glide);
+}
+
+.slider-card[data-active="true"] {
+  filter: none;
+  transform: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Boarding pass: two pieces of paper with notches where they tear      */
+/* ------------------------------------------------------------------ */
+.pass {
+  --notch: 0.75rem;
+  --corner: 1rem;
+  display: flex;
+  flex-direction: column;
+  filter: drop-shadow(0 1rem 0.9rem rgb(3 11 46 / 0.5));
+}
+
+.pass-main {
+  flex: 1;
+  border-radius: var(--corner) var(--corner) 0 0;
+  mask:
+    radial-gradient(circle var(--notch) at 0 100%, #0000 97%, #000),
+    radial-gradient(circle var(--notch) at 100% 100%, #0000 97%, #000);
+  mask-composite: intersect;
+}
+
+.pass-stub {
+  display: flex;
+  flex-direction: column;
+  border-top: 2px dashed rgb(3 11 46 / 0.35);
+  border-radius: 0 0 var(--corner) var(--corner);
+  mask:
+    radial-gradient(circle var(--notch) at 0 0, #0000 97%, #000),
+    radial-gradient(circle var(--notch) at 100% 0, #0000 97%, #000);
+  mask-composite: intersect;
+  transform-origin: 0 100%;
+  transition: transform 0.6s var(--ease-glide);
+}
+
+@media (min-width: 40rem) {
+  .pass {
+    flex-direction: row;
   }
+
+  .pass-main {
+    border-radius: var(--corner) 0 0 var(--corner);
+    mask:
+      radial-gradient(circle var(--notch) at 100% 0, #0000 97%, #000),
+      radial-gradient(circle var(--notch) at 100% 100%, #0000 97%, #000);
+    mask-composite: intersect;
+  }
+
+  .pass-stub {
+    width: 12.5rem;
+    border-top: 0;
+    border-left: 2px dashed rgb(3 11 46 / 0.35);
+    border-radius: 0 var(--corner) var(--corner) 0;
+    mask:
+      radial-gradient(circle var(--notch) at 0 0, #0000 97%, #000),
+      radial-gradient(circle var(--notch) at 0 100%, #0000 97%, #000);
+    mask-composite: intersect;
+  }
+
+  .pass:hover .pass-stub,
+  .pass:has(:focus-visible) .pass-stub {
+    transform: translateX(0.4rem) rotate(2.5deg);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Aircraft window with a sliding shade                                 */
+/* ------------------------------------------------------------------ */
+.cabin-window {
+  aspect-ratio: 5 / 7;
+  padding: 5.5%;
+  border-radius: 46% / 33%;
+  background: linear-gradient(160deg, #1c3bb3, var(--color-brand) 38%, #040f45);
+  box-shadow:
+    inset 0 0 0 1px rgb(184 194 230 / 0.28),
+    0 1.5rem 3rem rgb(0 0 0 / 0.35);
+}
+
+.cabin-window-pane {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 44% / 31.5%;
+  background: var(--color-deep);
+  isolation: isolate;
+}
+
+/* Depth of the frame, drawn over the picture. */
+.cabin-window-pane::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 3px rgb(3 11 46 / 0.55),
+    inset 0 0.6rem 1.4rem rgb(3 11 46 / 0.6);
+  pointer-events: none;
+}
+
+.cabin-window-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #c9d2f0, #9fadde);
+  box-shadow: 0 0.4rem 1rem rgb(3 11 46 / 0.5);
+}
+
+/* The shade's handle. */
+.cabin-window-shade::after {
+  content: "";
+  position: absolute;
+  bottom: 3.2%;
+  left: 38%;
+  width: 24%;
+  height: 3px;
+  border-radius: 3px;
+  background: rgb(3 11 46 / 0.45);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -222,5 +358,15 @@
   .menu-dialog[open] {
     transform: none;
     transition-duration: 0.01ms;
+  }
+
+  .slider-card,
+  .pass-stub {
+    transition-duration: 0.01ms;
+  }
+
+  .pass:hover .pass-stub,
+  .pass:has(:focus-visible) .pass-stub {
+    transform: none;
   }
 }
